@@ -1,21 +1,43 @@
+import { EffectSystem } from "./EffectEngine";
 import { Tile } from "./Tile";
 
 export const WORD_LENGTH = 5;
 
 export class Game {
+  highscore: bigint;
   history: string[] = [];
   protected board: Tile[][] = [[], [], [], [], [], []];
   input: string = "";
   correctWord: string = "";
 
-  points: number = 0;
+  points: bigint = 0n;
+  pointMult: number = 1;
+  moneys: number = 0;
 
   tileCount: { gray: number, yellow: number, green: number } = {
     gray: 0,
     yellow: 0,
     green: 0
   }
+
+  effectSystem: EffectSystem = new EffectSystem();
+  // if (effect.appliesTo(entity)) entity = effect.apply(entity)
+
+  constructor(highscore: bigint) {
+    this.highscore = highscore;
+  }
   
+  addPoints(amt: number | bigint): void { this.points += BigInt(amt); }
+  subPoints(amt: number | bigint): void { this.points -= BigInt(amt); }
+
+  applyMult(a: number | bigint, b: number | bigint, decimalFactor?: number): bigint {
+    const bigA = BigInt(a);
+    const bigMult = BigInt(this.pointMult * (decimalFactor || 100));
+
+    if (decimalFactor) return (bigA * bigMult) / BigInt(decimalFactor);
+    return (bigA * bigMult) / 100n;
+  }
+
   appendInput(char: string): void {
     if (this.input.length !== WORD_LENGTH - 1)
       this.input += char;
